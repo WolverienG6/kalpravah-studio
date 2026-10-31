@@ -119,10 +119,6 @@ h2 em { color: var(--taupe); }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 34px; margin-bottom: 46px; }
 .section-heading .section-kicker { margin-bottom: 15px; }
 .section-heading > p { max-width: 330px; margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.65; }
-.filters { display: flex; gap: 10px; margin-bottom: 47px; overflow: auto; padding-bottom: 5px; scrollbar-width: none; }
-.filters::-webkit-scrollbar { display: none; }
-.filters button { flex: none; border: 1px solid rgba(128,106,82,.17); border-radius: 99px; padding: 10px 17px; background: rgba(237,228,216,.45); color: var(--taupe); font-size: 9px; font-weight: 700; letter-spacing: .15em; transition: .25s; }
-.filters button:hover, .filters button.active { border-color: var(--taupe); background: var(--taupe); color: var(--ivory); }
 .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 65px 42px; }
 .project-card { min-width: 0; animation: appear .35s ease both; }
 .project-image { position: relative; aspect-ratio: 16/10.6; overflow: hidden; border-radius: 31px; background: #e5dccf; }
@@ -516,6 +512,10 @@ footer .brand small { color: rgba(237,228,216,.6); }
 .project-form input::placeholder, .project-form textarea::placeholder { color: #a9a096; }
 .project-form input:focus, .project-form select:focus, .project-form textarea:focus { border-color: var(--taupe); box-shadow: 0 0 0 2px rgba(128,106,82,.13); }
 .project-form select { appearance: auto; }
+.project-form input[type="file"] { padding: 8px; cursor: pointer; }
+.project-form input[type="file"]::file-selector-button { margin-right: 12px; border: 0; border-radius: 7px; padding: 9px 13px; background: var(--taupe); color: #fff; font: inherit; cursor: pointer; }
+.project-form input[type="file"]::file-selector-button:hover { background: var(--ink); }
+.project-form-help { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
 .project-form textarea { min-height: 95px; resize: vertical; }
 .project-form-submit { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; padding: 17px 20px; background: var(--taupe); color: #fff; box-shadow: 0 7px 14px rgba(71,53,36,.15); font-size: 11px; font-weight: 700; letter-spacing: .19em; transition: background .25s, transform .25s; }
 .project-form-submit:hover { background: var(--clay); transform: translateY(-2px); }
@@ -615,7 +615,6 @@ body.project-modal-open { overflow: hidden; }
   .section-heading { display: block; margin-bottom: 32px; }
   .section-heading .section-kicker { margin-bottom: 17px; }
   .section-heading > p { margin-top: 18px; font-size: 13px; }
-  .filters { margin-right: -24px; margin-bottom: 35px; }
   .projects-grid { grid-template-columns: 1fr; gap: 44px; }
   .project-image { border-radius: 26px; }
   .project-card h3 { font-size: 37px; }

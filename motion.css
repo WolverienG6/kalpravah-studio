@@ -1,0 +1,62 @@
+/* Architectural motion uses the existing palette and never changes page geometry. */
+@view-transition { navigation: auto; }
+
+html { --room-ease: cubic-bezier(.22,.68,0,1); --room-travel: 1; }
+html[data-room-direction="back"] { --room-travel: -1; }
+.site-header { view-transition-name: studio-header; }
+::view-transition { background: var(--paper); pointer-events: none; }
+::view-transition-group(studio-header) { z-index: 5; animation-duration: .7s; }
+::view-transition-old(studio-header) { display: none; }
+::view-transition-new(studio-header) { animation: none; }
+::view-transition-old(root) { animation: room-recede .75s var(--room-ease) both; }
+::view-transition-new(root) { animation: room-arrive .8s var(--room-ease) both; }
+::view-transition-group(project-photograph) { z-index: 4; animation-duration: .85s; animation-timing-function: var(--room-ease); overflow: clip; border-radius: 22px; }
+::view-transition-old(project-photograph), ::view-transition-new(project-photograph) { height: 100%; object-fit: cover; mix-blend-mode: normal; }
+::view-transition-old(project-photograph) { animation: room-photo-out .65s ease both; }
+::view-transition-new(project-photograph) { animation: room-photo-in .75s ease both; }
+html[data-room-project]::view-transition-new(root) { animation: room-project-arrive .75s ease both; }
+html[data-room-project]::view-transition-old(root) { animation: room-photo-out .3s ease both; }
+@keyframes room-project-arrive { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes room-recede {
+  from { opacity: 1; transform: none; }
+  35% { opacity: 0; }
+  to { opacity: 0; transform: translateX(calc(-5% * var(--room-travel))) scale(.975); }
+}
+@keyframes room-arrive {
+  from { opacity: 1; transform: translateX(calc(7% * var(--room-travel))) scale(1.025); clip-path: inset(0 0 0 100%); }
+  to { opacity: 1; transform: none; clip-path: inset(0); }
+}
+html[data-room-direction="back"]::view-transition-new(root) { animation-name: room-return; }
+@keyframes room-return {
+  from { opacity: 1; transform: translateX(-7%) scale(1.025); clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0); }
+}
+@keyframes room-photo-out { to { opacity: 0; } }
+@keyframes room-photo-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* A sunlit plaster surface crosses the threshold in older browsers. */
+html[data-room-departure]::before, html[data-room-arrival]::before {
+  content: ""; position: fixed; z-index: 90; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, var(--paper) 58%, #eee5d8 88%, #d9c6ad 98%, #a28a6e);
+  box-shadow: 20px 0 80px rgba(61,44,26,.12);
+}
+html[data-room-departure]::before { animation: plaster-close .24s var(--room-ease) both; }
+html[data-room-arrival]::before { animation: plaster-open .7s var(--room-ease) both; }
+html[data-room-arrival] main { animation: room-settle .75s var(--room-ease) both; }
+html[data-room-direction="back"][data-room-departure]::before,
+html[data-room-direction="back"][data-room-arrival]::before { animation-direction: normal; }
+html[data-room-direction="back"][data-room-departure]::before { animation-name: plaster-close-back; }
+html[data-room-direction="back"][data-room-arrival]::before { animation-name: plaster-open-back; }
+@keyframes plaster-close { from { transform: translateX(-102%); } to { transform: translateX(0); } }
+@keyframes plaster-open { from { transform: translateX(0); } to { transform: translateX(102%); } }
+@keyframes plaster-close-back { from { transform: translateX(102%); } to { transform: translateX(0); } }
+@keyframes plaster-open-back { from { transform: translateX(0); } to { transform: translateX(-102%); } }
+@keyframes room-settle { from { opacity: .5; transform: translateX(calc(24px * var(--room-travel))); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  html[data-room-arrival]::before, html[data-room-departure]::before { display: none; }
+  html[data-room-arrival] main { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

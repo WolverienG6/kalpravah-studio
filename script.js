@@ -59,10 +59,9 @@ const principles = [
 ];
 
 const projectsGrid = document.querySelector("#projects-grid");
-function renderProjects(filter = "all") {
+function renderProjects() {
   if (!projectsGrid) return;
-  const filtered = filter === "all" ? projects : projects.filter((project) => project.category === filter);
-  projectsGrid.innerHTML = filtered.map((project) => `
+  projectsGrid.innerHTML = projects.map((project) => `
     <article class="project-card">
       <div class="project-image"><img src="${project.image}" alt="${project.title}" /><span class="project-number">${project.number} ${project.location} · ${project.year}</span></div>
       <p class="project-type">${project.type} ${project.year}</p><h3>${project.title}</h3>
@@ -181,9 +180,6 @@ stage?.addEventListener("click", (event) => {
   }
 });
 
-document.querySelectorAll(".filters button").forEach((button) => button.addEventListener("click", () => {
-  document.querySelector(".filters .active")?.classList.remove("active"); button.classList.add("active"); renderProjects(button.dataset.filter);
-}));
 document.querySelector(".prev")?.addEventListener("click", () => { currentSlide = (currentSlide - 1 + slides.length) % slides.length; updateSlides(); });
 document.querySelector(".next")?.addEventListener("click", () => { currentSlide = (currentSlide + 1) % slides.length; updateSlides(); });
 
@@ -203,7 +199,7 @@ function scrollToId(id) {
 document.querySelectorAll("[data-scroll]").forEach((button) => button.addEventListener("click", () => scrollToId(button.dataset.scroll)));
 
 function projectFormMarkup(prefix) {
-  return `<form class="project-form" data-project-form="${prefix}">
+  return `<form class="project-form" data-project-form="${prefix}" enctype="multipart/form-data">
     <div class="project-form-row">
       <label for="${prefix}-name">YOUR NAME *<input id="${prefix}-name" name="name" type="text" autocomplete="name" placeholder="e.g. Ananya Shah" required /></label>
       <label for="${prefix}-email">EMAIL ADDRESS *<input id="${prefix}-email" name="email" type="email" autocomplete="email" placeholder="ananya@example.com" required /></label>
@@ -214,12 +210,13 @@ function projectFormMarkup(prefix) {
     </div>
     <div class="project-form-row project-form-row-three">
       <label for="${prefix}-type">PROJECT TYPE<select id="${prefix}-type" name="type"><option>Residential Interior</option><option>Commercial / Studio</option><option>Hospitality &amp; Retail</option><option>Online &amp; Turnkey</option></select></label>
-      <label for="${prefix}-budget">APPROX. BUDGET<select id="${prefix}-budget" name="budget"><option>₹15L - ₹25L</option><option selected>₹25L - ₹50L</option><option>₹50L - ₹1Cr</option><option>₹1Cr+</option></select></label>
+      <label for="${prefix}-budget">APPROX. BUDGET<select id="${prefix}-budget" name="budget"><option>₹10L - ₹15L</option><option>₹15L - ₹25L</option><option selected>₹25L - ₹50L</option><option>₹50L - ₹1Cr</option><option>₹1Cr+</option></select></label>
       <label for="${prefix}-timeline">TIMELINE<select id="${prefix}-timeline" name="timeline"><option>Immediate</option><option selected>1 - 3 Months</option><option>3 - 6 Months</option><option>Planning Phase</option></select></label>
     </div>
     <label for="${prefix}-message">TELL US ABOUT YOUR SPACE<textarea id="${prefix}-message" name="message" rows="3" placeholder="Share details about your layout, design preferences, or specific room requirements..."></textarea></label>
+    <label for="${prefix}-floor-plan">FLOOR PLAN<input id="${prefix}-floor-plan" name="floorPlan" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="${prefix}-floor-plan-help" /><span class="project-form-help" id="${prefix}-floor-plan-help">Optional. PDF, JPG, JPEG or PNG, up to 10 MB.</span></label>
     <button class="project-form-submit" type="submit">SUBMIT CONSULTATION INQUIRY <span aria-hidden="true">↗</span></button>
-    <p class="project-form-note">Preview form — submissions are not sent yet.</p>
+    <p class="project-form-note">Preview form — submissions and files are not sent yet.</p>
     <p class="project-form-status" role="status" hidden></p>
   </form>`;
 }
@@ -261,11 +258,40 @@ document.addEventListener("click", (event) => {
     closeProjectModal();
   }
 });
+function validateFloorPlan(input) {
+  const file = input.files[0];
+  let message = "";
+  if (file) {
+    const acceptedTypes = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
+    const extension = file.name.split(".").pop().toLowerCase();
+    const expectedType = Object.hasOwn(acceptedTypes, extension) ? acceptedTypes[extension] : null;
+    if (!expectedType || (file.type && file.type !== expectedType)) {
+      message = "Please choose a PDF, JPG, JPEG or PNG floor plan.";
+    } else if (file.size === 0) {
+      message = "This file is empty. Please choose another floor plan.";
+    } else if (file.size > 10 * 1024 * 1024) {
+      message = "Please choose a floor plan smaller than or equal to 10 MB.";
+    }
+  }
+  input.setCustomValidity(message);
+  return !message;
+}
+document.addEventListener("change", (event) => {
+  if (!event.target.matches('.project-form input[name="floorPlan"]')) return;
+  const status = event.target.form.querySelector(".project-form-status");
+  status.hidden = true;
+  if (!validateFloorPlan(event.target)) event.target.reportValidity();
+});
 document.addEventListener("submit", (event) => {
   if (!event.target.matches(".project-form")) return;
   event.preventDefault();
+  const floorPlan = event.target.querySelector('input[name="floorPlan"]');
+  if (!validateFloorPlan(floorPlan)) {
+    floorPlan.reportValidity();
+    return;
+  }
   const status = event.target.querySelector(".project-form-status");
-  status.textContent = "This is a preview. Your details have not been sent.";
+  status.textContent = "This is a preview. Your details and files have not been sent.";
   status.hidden = false;
 });
 document.addEventListener("keydown", (event) => {
