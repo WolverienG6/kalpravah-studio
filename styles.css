@@ -378,6 +378,34 @@ footer .brand small { color: rgba(237,228,216,.6); }
 .case-detail-subtitle { margin: 0 0 45px; color: var(--muted); font: italic 31px var(--serif); }
 .case-detail-cover { height: min(63vw, 760px); overflow: hidden; border-radius: 28px; }
 .case-detail-cover img { height: 100%; object-fit: cover; }
+.earth-house-gallery-trigger { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 28px; overflow: hidden; background: var(--paper); cursor: pointer; text-align: left; }
+.earth-house-gallery-trigger > img { display: block; width: 100%; height: auto; }
+.earth-house-gallery-trigger:focus-visible, .earth-house-gallery-close:focus-visible { outline: 3px solid var(--taupe); outline-offset: 5px; }
+.earth-house-gallery-badge { position: absolute; top: 22px; right: 22px; display: flex; align-items: center; gap: 10px; padding: 13px 18px; border: 1px solid var(--line); border-radius: 999px; background: rgba(246,241,233,.96); color: var(--ink); box-shadow: 0 4px 16px rgba(0,0,0,.1); font: 600 12px var(--sans); }
+.earth-house-gallery-badge svg { width: 22px; height: 22px; flex: none; }
+.earth-house-gallery-trigger:hover .earth-house-gallery-badge { background: var(--paper); }
+body.photo-gallery-open { overflow: hidden; }
+.earth-house-gallery-dialog { width: min(1320px, calc(100vw - 48px)); max-width: none; max-height: calc(100dvh - 48px); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
+.earth-house-gallery-dialog::backdrop { background: rgba(27,23,19,.8); backdrop-filter: blur(5px); }
+.earth-house-gallery-toolbar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 28px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.earth-house-gallery-toolbar h2 { margin: 0; font: 400 36px/1.1 var(--serif); }
+.earth-house-gallery-toolbar p { margin: 7px 0 0; color: var(--muted); font: 400 11px var(--sans); }
+.earth-house-gallery-close { display: flex; align-items: center; gap: 14px; flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; background: transparent; color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
+.earth-house-gallery-close span { font-size: 24px; line-height: 1; }
+.earth-house-collage { columns: 3; column-gap: 18px; padding: 24px; }
+.earth-house-collage figure { break-inside: avoid; margin: 0 0 18px; }
+.earth-house-collage img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.earth-house-collage figcaption { padding-top: 7px; color: var(--muted); font: 400 10px var(--sans); letter-spacing: .1em; }
+@media (max-width: 900px) {
+  .earth-house-collage { columns: 2; }
+}
+@media (max-width: 600px) {
+  .earth-house-gallery-badge { top: 12px; right: 12px; gap: 7px; padding: 9px 12px; font-size: 11px; }
+  .earth-house-gallery-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: 16px; }
+  .earth-house-gallery-toolbar { padding: 16px; }
+  .earth-house-gallery-toolbar h2 { font-size: 27px; }
+  .earth-house-collage { columns: 1; padding: 16px; }
+}
 .case-detail-story { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr); gap: clamp(50px, 8vw, 130px); padding-top: 115px; padding-bottom: 115px; }
 .case-detail-vision h2, .case-detail-gallery h2 { margin: 0 0 33px; font: 400 clamp(54px, 5vw, 78px)/.96 var(--serif); letter-spacing: -.035em; }
 .case-detail-vision p { max-width: 680px; color: var(--muted); font-size: 16px; line-height: 1.9; }

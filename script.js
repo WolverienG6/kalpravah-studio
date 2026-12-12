@@ -1,28 +1,29 @@
 const image = (name) => `https://kalpravah-ali.vercel.app/product/${name}`;
+const localAsset = (path) => new URL(`assets/${path}`, document.currentScript.src).href;
 
 const projects = [
   {
     category: "architecture", number: "01", location: "LUCKNOW", year: "2024",
-    type: "RESIDENTIAL ARCHITECTURE", title: "The Earth House", image: image("p1-1.jpg"),
-    description: "A serene residence in Lucknow designed around organic textures, soft lime plaster, and warm timber tones, crafting a tranquil sanctuary.", photos: "3 Architectural Photographs",
+    type: "RESIDENTIAL ARCHITECTURE", title: "The Earth House", image: localAsset("earth-house/photo-1.jpg"),
+    description: "A serene residence in Lucknow designed around organic textures, soft lime plaster, and warm timber tones, crafting a tranquil sanctuary.", photos: "7 Project Photographs",
     slug: "earth-house", subtitle: "Warm Minimalist Living", highlights: ["Tactile Lime Plaster Walls", "Custom Teak Millwork", "Integrated Ambient Lighting"], gallery: ["p1-1.jpg", "p1-2.jpg", "p1-3.jpg"]
   },
   {
     category: "residential", number: "02", location: "SAHARANPUR, UP", year: "2023",
-    type: "RESIDENTIAL INTERIOR", title: "The Courtyard Sanctuary", image: image("p2-1.jpg"),
-    description: "Centering the home in Saharanpur, UP around light and green courtyards, this design balances rich traditional craftsmanship with sleek modern lines.", photos: "5 Architectural Photographs",
+    type: "RESIDENTIAL INTERIOR", title: "The Courtyard Sanctuary", image: localAsset("courtyard-sanctuary/cover.jpg"),
+    description: "Centering the home in Saharanpur, UP around light and green courtyards, this design balances rich traditional craftsmanship with sleek modern lines.", photos: "15 Project Photographs",
     slug: "courtyard-sanctuary", subtitle: "Indoor-Outdoor Harmony", highlights: ["Central Atrium Garden", "Handcrafted Stone Joinery", "Acoustic Wood Louvers"], gallery: ["p2-1.jpg", "p2-2.jpg", "p2-3.jpg", "p2-4.jpg", "p2-5.jpg"]
   },
   {
     category: "commercial", number: "03", location: "BANGALORE", year: "2024",
-    type: "COMMERCIAL INTERIOR", title: "Boutique Studio Suite", image: image("p3-1.jpg"),
-    description: "An intentional, high-end workspace for creative leaders, featuring curated furniture, micro-cement flooring, and acoustic warmth.", photos: "5 Architectural Photographs",
+    type: "COMMERCIAL INTERIOR", title: "Boutique Studio Suite", image: localAsset("boutique-studio-suite/photo-1.jpg"),
+    description: "An intentional, high-end workspace for creative leaders, featuring curated furniture, micro-cement flooring, and acoustic warmth.", photos: "18 Project Photographs",
     slug: "boutique-studio-suite", subtitle: "Commercial Architectural Interior", highlights: ["Custom Executive Desks", "Fluted Wall Details", "Concealed Smart Storage"], gallery: ["p3-1.jpg", "p3-2.jpg", "p3-3.jpg", "p3-4.jpg", "p3-5.jpg"]
   },
   {
     category: "contemporary", number: "04", location: "BANGALORE", year: "2024",
-    type: "CONTEMPORARY RESIDENCE", title: "Aura Penthouse", image: image("p4.jpg"),
-    description: "Expansive residence featuring double-height ceiling voids, warm earthy hues, and bespoke Italian marble accents.", photos: "4 Architectural Photographs",
+    type: "CONTEMPORARY RESIDENCE", title: "Aura Penthouse", image: localAsset("aura-penthouse/photo-1.jpg"),
+    description: "Expansive residence featuring double-height ceiling voids, warm earthy hues, and bespoke Italian marble accents.", photos: "8 Project Photographs",
     slug: "aura-penthouse", subtitle: "Contemporary Residence", highlights: ["Double-Height Lounge", "Architectural Wall Arches", "Custom Lighting Sculptures"], gallery: ["p4.jpg", "p5-1.jpg", "p5-2.jpg", "p5-3.jpg"]
   }
 ];
@@ -86,19 +87,44 @@ if (caseStudyHost) {
   const project = projects[projectIndex];
   const next = projects[(projectIndex + 1) % projects.length];
   if (project && next) {
+    const photoCounts = { "earth-house": 7, "courtyard-sanctuary": 15, "boutique-studio-suite": 18, "aura-penthouse": 8 };
+    const photoCount = photoCounts[project.slug];
+    const hasPhotoPopup = Boolean(photoCount);
+    const projectPhotos = Array.from({ length: photoCount || 0 }, (_, index) => `../../assets/${project.slug}/photo-${index + 1}.jpg`);
+    const coverPhoto = project.image;
     document.title = `${project.title} — Kalpravah Studio`;
     caseStudyHost.innerHTML = `
       <section class="case-detail-hero">
         <p class="section-kicker">${project.type} • ${project.location} (${project.year})</p>
         <h1>${project.title}</h1><p class="case-detail-subtitle">${project.subtitle}</p>
-        <div class="case-detail-cover"><img src="${project.image}" alt="${project.title} interior" /></div>
+        ${hasPhotoPopup ? `<button class="earth-house-gallery-trigger" type="button" aria-haspopup="dialog" aria-controls="earth-house-gallery-dialog" aria-label="View all ${photoCount} photos of ${project.title}"><img src="${coverPhoto}" alt="${project.title} living room" fetchpriority="high" /><span class="earth-house-gallery-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3h13a1 1 0 0 1 1 1v13"/><rect x="3" y="7" width="14" height="14" rx="2"/><path d="m4 17 4-4 3 3 2-2 3 3"/><circle cx="12.5" cy="11.5" r="1"/></svg>View all ${photoCount} photos</span></button>` : `<div class="case-detail-cover"><img src="${project.image}" alt="${project.title} interior" /></div>`}
       </section>
       <section class="case-detail-story">
         <div class="case-detail-vision"><h2>The Architectural Vision.</h2><p>${project.description}</p><p>Thoughtful planning, natural light, and carefully chosen materials give this space its character. Each detail supports the way it is lived in while creating a calm, lasting visual rhythm.</p><h3>KEY CRAFT &amp; MATERIAL HIGHLIGHTS</h3><div class="case-detail-highlights">${project.highlights.map((highlight) => `<span>${highlight}</span>`).join("")}</div></div>
         <aside class="case-detail-overview"><h3>PROJECT OVERVIEW</h3><dl><div><dt>Location</dt><dd>${project.location}</dd></div><div><dt>Typology</dt><dd>${project.type}</dd></div><div><dt>Year Completed</dt><dd>${project.year}</dd></div><div><dt>Design Studio</dt><dd>Kalpravah Interior Design Studio</dd></div><div><dt>Scope</dt><dd>Interior Architecture &amp; Styling</dd></div></dl><button type="button" data-open-project>INQUIRE FOR YOUR HOME ↗</button></aside>
       </section>
-      <section class="case-detail-gallery"><p class="section-kicker">PHOTOGRAPHY PORTFOLIO</p><div class="case-detail-gallery-title"><h2>Spatial Collage &amp; Details.</h2><span>${project.gallery.length} High-Resolution Photographs</span></div><div class="case-detail-images">${project.gallery.slice(1).map((photo, index) => `<img src="${image(photo)}" alt="${project.title} spatial detail ${index + 1}" loading="lazy" />`).join("")}</div></section>
+      ${hasPhotoPopup ? "" : `<section class="case-detail-gallery"><p class="section-kicker">PHOTOGRAPHY PORTFOLIO</p><div class="case-detail-gallery-title"><h2>Spatial Collage &amp; Details.</h2><span>${project.gallery.length} High-Resolution Photographs</span></div><div class="case-detail-images">${project.gallery.slice(1).map((photo, index) => `<img src="${image(photo)}" alt="${project.title} spatial detail ${index + 1}" loading="lazy" />`).join("")}</div></section>`}
       <section class="case-detail-next"><div><p class="section-kicker">NEXT CASE STUDY</p><h2>${next.title}</h2><p>${next.type} • ${next.location}</p></div><div class="case-detail-next-actions"><a href="../${next.slug}/">EXPLORE NEXT PROJECT →</a><a href="../">BACK TO ALL PROJECTS</a></div></section>`;
+    if (hasPhotoPopup) {
+      document.body.insertAdjacentHTML("beforeend", `<dialog class="earth-house-gallery-dialog" id="earth-house-gallery-dialog" aria-labelledby="earth-house-gallery-title"><header class="earth-house-gallery-toolbar"><div><h2 id="earth-house-gallery-title">${project.title}</h2><p>${photoCount} photographs · Project gallery</p></div><button class="earth-house-gallery-close" type="button" aria-label="Close photo gallery">Close <span aria-hidden="true">×</span></button></header><div class="earth-house-collage">${projectPhotos.map((photo, index) => `<figure><img src="${photo}" alt="${project.title} — project photograph ${index + 1}" loading="lazy" /><figcaption>${String(index + 1).padStart(2, "0")} / ${String(photoCount).padStart(2, "0")}</figcaption></figure>`).join("")}</div></dialog>`);
+      const galleryDialog = document.querySelector("#earth-house-gallery-dialog");
+      const galleryTrigger = caseStudyHost.querySelector(".earth-house-gallery-trigger");
+      galleryTrigger.addEventListener("click", () => {
+        galleryDialog.showModal();
+        galleryDialog.scrollTop = 0;
+        document.body.classList.add("photo-gallery-open");
+      });
+      galleryDialog.querySelector(".earth-house-gallery-close").addEventListener("click", () => galleryDialog.close());
+      galleryDialog.addEventListener("click", (event) => {
+        if (event.target !== galleryDialog) return;
+        const bounds = galleryDialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) galleryDialog.close();
+      });
+      galleryDialog.addEventListener("close", () => {
+        document.body.classList.remove("photo-gallery-open");
+        galleryTrigger.focus({ preventScroll: true });
+      });
+    }
   }
   document.body.insertAdjacentHTML("beforeend", `<footer><div class="footer-top"><div class="footer-brand"><a class="brand" href="../../"><span class="brand-mark"><img src="https://kalpravah-ali.vercel.app/logo-cream-transparent.png" alt="" /></span><span><strong>Kalpravah</strong><small>INTERIOR DESIGN STUDIO</small></span></a><p>Intentional homes promoting intentional living.</p><div class="footer-contact-list"><span class="footer-location">Based in Bangalore · Designing Across India</span><span class="footer-phone">+91 00000 00000</span><span class="footer-email">hello@example.com</span></div></div><div class="footer-nav"><p>STUDIO NAVIGATION</p><nav class="footer-nav-links" aria-label="Footer navigation"><a href="../../">Home</a><a href="../../about/">About</a><a href="../" aria-current="page">Projects</a><a href="../../services/">Services</a><a href="../../contact/">Contact</a></nav></div><div class="footer-social"><p>SOCIAL CONNECTION</p><a href="https://www.instagram.com/kalpravah.studio/" target="_blank" rel="noopener noreferrer">@KALPRAVAH.STUDIO</a><button type="button" data-scroll="case-detail-content">Back to Top <span>↑</span></button></div></div><div class="footer-bottom"><span>© 2026 Kalpravah Interior Design Studio. All rights reserved.</span></div></footer>`);
 }
@@ -163,7 +189,8 @@ function renderSlides() {
   if (!stage) return;
   stage.innerHTML = slides.map((slide, index) => {
     const href = `${caseStudyGrid ? "" : "projects/"}${slide.slug}/`;
-    return `<a class="slide" data-slide-index="${index}" href="${href}"><img src="${image(slide.image)}" alt="" /><div class="slide-caption"><span>${slide.type} · VIEW CASE STUDY →</span><h3>${slide.title}</h3></div></a>`;
+    const cover = projects.find((project) => project.slug === slide.slug)?.image || image(slide.image);
+    return `<a class="slide" data-slide-index="${index}" href="${href}"><img src="${cover}" alt="" /><div class="slide-caption"><span>${slide.type} · VIEW CASE STUDY →</span><h3>${slide.title}</h3></div></a>`;
   }).join("");
   slideElements = [...stage.querySelectorAll(".slide")];
   updateSlides();
